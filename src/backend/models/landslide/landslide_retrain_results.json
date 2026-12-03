@@ -1,0 +1,39 @@
+{
+  "train_accuracy_pct": 73.0,
+  "test_accuracy_pct": 43.2,
+  "macro_f1": 0.2484,
+  "weighted_f1": 0.4638,
+  "features_used": [
+    "latitude",
+    "longitude",
+    "day_of_year",
+    "month",
+    "monsoon_intensity",
+    "terrain_proxy",
+    "rainfall_proxy",
+    "lithology_proxy"
+  ],
+  "smote_applied": true,
+  "class_weights": {
+    "catastrophic": 20.5425,
+    "large": 2.7949,
+    "medium": 0.3131,
+    "small": 0.7403,
+    "very_large": 20.5425
+  },
+  "feature_importances": {
+    "latitude": 0.1029,
+    "longitude": 0.184,
+    "day_of_year": 0.0981,
+    "month": 0.1402,
+    "monsoon_intensity": 0.1088,
+    "terrain_proxy": 0.1187,
+    "rainfall_proxy": 0.1244,
+    "lithology_proxy": 0.123
+  },
+  "dataset_size": 10173,
+  "train_size": 8217,
+  "test_size": 2035,
+  "n_estimators": 300,
+  "note": "SMOTE applied to training only. Physical proxy features added to reduce spatial memorization. slope/rainfall/lithology proxies derived from lat/lon/season."
+}

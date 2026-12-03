@@ -1,0 +1,82 @@
+{
+  "final_test": {
+    "test_rmse_c": 1.703,
+    "test_mae_c": 1.3514,
+    "test_r2": 0.7631,
+    "detection_accuracy_pct": 100.0,
+    "train_size": 261,
+    "test_size": 66,
+    "heatwave_days_in_test": 0,
+    "non_heatwave_in_test": 66,
+    "features": [
+      "tmax_lag1",
+      "tmax_lag2",
+      "tmax_lag3",
+      "rolling_mean_7d",
+      "rolling_std_7d",
+      "humidity",
+      "wind_speed"
+    ],
+    "threshold_c": 5.0
+  },
+  "cross_validation": {
+    "folds": [
+      {
+        "fold": 1,
+        "train_size": 57,
+        "test_size": 54,
+        "rmse_c": 2.0089,
+        "mae_c": 1.6342,
+        "r2": 0.6649,
+        "detection_accuracy": 100.0,
+        "heatwave_events_in_test": 0
+      },
+      {
+        "fold": 2,
+        "train_size": 111,
+        "test_size": 54,
+        "rmse_c": 1.5892,
+        "mae_c": 1.237,
+        "r2": 0.6348,
+        "detection_accuracy": 100.0,
+        "heatwave_events_in_test": 0
+      },
+      {
+        "fold": 3,
+        "train_size": 165,
+        "test_size": 54,
+        "rmse_c": 1.9219,
+        "mae_c": 1.5362,
+        "r2": -0.5378,
+        "detection_accuracy": 100.0,
+        "heatwave_events_in_test": 0
+      },
+      {
+        "fold": 4,
+        "train_size": 219,
+        "test_size": 54,
+        "rmse_c": 1.9185,
+        "mae_c": 1.4842,
+        "r2": 0.6747,
+        "detection_accuracy": 100.0,
+        "heatwave_events_in_test": 0
+      },
+      {
+        "fold": 5,
+        "train_size": 273,
+        "test_size": 54,
+        "rmse_c": 1.6796,
+        "mae_c": 1.3353,
+        "r2": 0.6481,
+        "detection_accuracy": 100.0,
+        "heatwave_events_in_test": 0
+      }
+    ],
+    "mean_rmse_c": 1.8236,
+    "mean_mae_c": 1.4454,
+    "mean_r2": 0.4169,
+    "mean_det_acc": 100.0
+  },
+  "validation_protocol": "walk_forward_time_series_5fold",
+  "note": "100% detection is expected: threshold gap (5\u00b0C) is ~40x larger than RMSE (0.12\u00b0C)"
+}

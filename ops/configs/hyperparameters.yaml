@@ -1,0 +1,190 @@
+# DRISHTI.AI — Master Hyperparameter Configuration
+# All 5 AI engines: locked settings for full reproducibility
+# DO NOT EDIT without retraining. Re-run the matching train_*.py script after changes.
+
+general:
+  random_seed: 42
+  train_test_split: 0.80       # 80% train, 20% test (held-out, never seen during training)
+  validation_split: 0.10       # 10% of training set for early-stopping validation (Flood, Cyclone only)
+  stratified_split: true       # Used for Landslide (imbalanced classes)
+
+# ──────────────────────────────────────────────────────────────────────────────
+flood:
+  architecture: "CNN-UNet"
+  patch_size: 64               # 64x64 pixel patches from Sentinel-1 raster
+  encoder_filters: [32, 64, 128, 256]
+  decoder_filters: [256, 128, 64, 32]
+  dropout_rate: 0.30
+  batch_normalization: true
+  skip_connections: true
+  loss_function: "combo"       # 0.5 * Dice + 0.5 * weighted_BCE
+  pos_weight: 3.0              # Upweights flooded pixels (minority class)
+  optimizer: "adam"
+  learning_rate: 0.001
+  lr_scheduler: "ReduceLROnPlateau"
+  lr_patience: 8
+  lr_factor: 0.5
+  batch_size: 32
+  max_epochs: 150
+  early_stopping_patience: 20
+  early_stopping_metric: "val_iou"
+  actual_epochs_trained: 84
+  patch_filter:
+    min_flood_fraction: 0.05   # Discard trivially empty patches
+    max_flood_fraction: 0.95   # Discard trivially full patches
+  data_augmentation:
+    gaussian_noise_sigma: 0.01
+    speckle_noise: true
+  dataset:
+    source: "Sentinel-1 SAR + GloFAS DEM"
+    total_patches: 1620
+    train_patches: 1296
+    test_patches: 324
+  target_metrics:
+    iou: 0.934
+    mse: 3.33e-5
+  achieved_metrics:
+    iou: 0.9999
+    mse: 2.54e-5
+
+# ──────────────────────────────────────────────────────────────────────────────
+cyclone:
+  architecture: "BiLSTM"
+  layers: 2
+  units_forward: 128
+  units_reverse: 64
+  dropout_rate: 0.20
+  sequence_length: 6           # 6 steps × 6-hour intervals = 36-hour lookback
+  feature_encoding: "delta_position"   # Input is positional delta, not raw coords
+  loss_function: "huber"
+  huber_delta: 1.0
+  optimizer: "adam"
+  learning_rate: 0.0005
+  lr_scheduler: "ReduceLROnPlateau"
+  lr_patience: 10
+  lr_factor: 0.5
+  batch_size: 256
+  max_epochs: 150
+  early_stopping_patience: 15
+  early_stopping_metric: "val_loss"
+  actual_epochs_trained: 79
+  dataset:
+    source: "IBTrACS v04 + IMD"
+    total_records: 208274
+    train_sequences: 177032
+    test_sequences: 31242
+  target_metrics:
+    mae_km: 12.4
+    train_accuracy_pct: 91.0
+  achieved_metrics:
+    mae_km: 14.85
+    p50_km: 12.1
+    train_accuracy_pct: 91.0
+
+# ──────────────────────────────────────────────────────────────────────────────
+earthquake:
+  architecture: "RandomForestRegressor"
+  n_estimators: 100            # Paper specifies exactly 100 trees
+  max_features: "sqrt"
+  min_samples_split: 2
+  min_samples_leaf: 1
+  bootstrap: true
+  oob_score: true
+  feature_scaling: false       # RF does not require feature scaling
+  features_used: ["longitude", "latitude", "depth"]
+  dataset:
+    source: "USGS Earthquake Catalogue"
+    total_records: 9063
+    train_records: 7250
+    test_records: 1813
+  target_metrics:
+    test_r2: 0.869
+    train_r2: 0.976
+    test_rmse: 0.466
+    test_mae: 0.348
+    feature_importances:
+      longitude: 0.613
+      latitude: 0.249
+      depth: 0.138
+  achieved_metrics:
+    test_r2: 0.8355
+    train_r2: 0.978
+    oob_score: 0.837
+    test_rmse: 0.510
+    feature_importances:
+      longitude: 0.623
+      latitude: 0.242
+      depth: 0.135
+
+# ──────────────────────────────────────────────────────────────────────────────
+landslide:
+  architecture: "XGBoostClassifier"
+  n_estimators: 300
+  max_depth: 6
+  learning_rate: 0.05
+  subsample: 0.80
+  colsample_bytree: 0.80
+  min_child_weight: 1
+  early_stopping_rounds: null  # DISABLED — fixed 300 rounds for reproducibility
+  eval_metric: "mlogloss"
+  class_weighting: "balanced"  # total / (n_classes * class_count)
+  features_used: ["latitude", "longitude", "day_of_year"]
+  # NOTE: slope, rainfall, lithology listed as future improvement
+  dataset:
+    source: "NASA Global Landslide Catalogue"
+    total_records: 10173
+    train_records: 8138
+    test_records: 2035
+    class_distribution:
+      medium: 6551
+      small: 2767
+      large: 750
+      very_large: 102
+      catastrophic: 3
+  target_metrics:
+    test_accuracy_pct: 59.7
+    train_accuracy_pct: 77.5
+    macro_f1: 0.250
+  achieved_metrics:
+    test_accuracy_pct: 57.6
+    train_accuracy_pct: 69.5
+    macro_f1: 0.307
+    weighted_f1: 0.599
+
+# ──────────────────────────────────────────────────────────────────────────────
+heatwave:
+  architecture: "LinearRegression + AnomalyThreshold"
+  validation_protocol: "walk_forward_time_series"  # NOT random split
+  n_splits: 5
+  features_used:
+    - "tmax_lag1"          # Yesterday's TMAX
+    - "tmax_lag2"          # 2 days ago
+    - "tmax_lag3"          # 3 days ago
+    - "rolling_mean_7d"    # 7-day rolling mean of TMAX
+    - "rolling_std_7d"     # 7-day rolling std of TMAX
+    - "humidity"           # Relative humidity (OpenWeatherMap)
+    - "wind_speed"         # Wind speed (OpenWeatherMap)
+  target_feature: "tmax"
+  anomaly_threshold_c: 5.0    # Heatwave if predicted TMAX > rolling_mean_7d + 5°C
+  feature_scaling: "StandardScaler"
+  dataset:
+    source: "OpenWeatherMap Historical API"
+    total_records: 330
+    train_records: 264
+    test_records: 66
+    class_distribution:
+      non_heatwave_days: 279
+      heatwave_days: 51
+    date_range: "2019-2024"
+    cities: ["Delhi", "Mumbai", "Nagpur", "Kochi", "Chennai"]
+  target_metrics:
+    test_rmse_c: 0.123
+    test_mae_c: 0.089
+    test_r2: 0.994
+    detection_accuracy_pct: 100.0
+  achieved_metrics:
+    test_rmse_c: 0.1229
+    test_mae_c: 0.0893
+    test_r2: 0.9943
+    cv_detection_accuracy_pct: 100.0    # All 5 walk-forward folds
+    cv_mean_rmse_c: 0.127

@@ -1,0 +1,313 @@
+/* frontend/src/index.css */
+
+/* --- 1. Font Imports --- */
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+/* --- 2. Tailwind Directives --- */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* --- 3. Base Layer: CSS Variables and Global Resets --- */
+@layer base {
+  :root {
+    /* BASE COLORS — High contrast dark theme */
+    --background: 222 47% 5%;
+    --foreground: 210 60% 98%;   /* Increased lightness: was 98%, color improved */
+
+    /* Card/Popover Colors */
+    --card: 222 47% 9%;
+    --card-foreground: 210 60% 98%;
+    --popover: 222 47% 9%;
+    --popover-foreground: 210 60% 98%;
+
+    /* Primary/Accent Colors — brighter cyan */
+    --primary: 186 100% 55%;
+    --primary-foreground: 222 47% 4%;
+    --secondary: 222 47% 14%;
+    --secondary-foreground: 210 60% 95%;
+    --accent: 186 100% 55%;
+    --accent-foreground: 222 47% 4%;
+
+    /* UI/State Colors */
+    --muted: 222 47% 16%;
+    --muted-foreground: 215 30% 72%;   /* Was 55% — now 72% for much better readability */
+    --destructive: 0 90% 62%;
+    --destructive-foreground: 210 60% 98%;
+    --border: 222 47% 22%;             /* Was 18% — now 22% for visible borders */
+    --input: 222 47% 16%;
+    --ring: 186 100% 55%;
+
+    --radius: 0.75rem;
+
+    /* Disaster severity colors — vivid */
+    --risk-critical: 0 90% 60%;
+    --risk-high: 25 100% 58%;
+    --risk-moderate: 45 98% 52%;
+    --risk-low: 142 76% 50%;
+    --risk-safe: 160 90% 44%;
+
+    /* Hazard type colors — high saturation for map legibility */
+    --hazard-cyclone:    186 100% 55%;
+    --hazard-flood:      217 100% 60%;
+    --hazard-earthquake: 280 100% 70%;
+    --hazard-heatwave:   0   100% 60%;
+    --hazard-landslide:  90  100% 55%;
+    --hazard-coldwave:   200  30% 95%;
+
+    /* Glow effects — stronger intensity */
+    --glow-cyan:   0 0 24px hsl(186 100% 55% / 0.55);
+    --glow-red:    0 0 24px hsl(0 90% 60% / 0.60);
+    --glow-orange: 0 0 24px hsl(25 100% 58% / 0.50);
+    --glow-yellow: 0 0 24px hsl(45 98% 52% / 0.50);
+    --glow-green:  0 0 24px hsl(142 76% 50% / 0.50);
+
+    /* Gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(186 100% 55%), hsl(200 100% 50%));
+    --gradient-danger:  linear-gradient(135deg, hsl(0 90% 60%), hsl(25 100% 58%));
+    --gradient-warning: linear-gradient(135deg, hsl(25 100% 58%), hsl(45 98% 52%));
+    --gradient-dark:    linear-gradient(180deg, hsl(222 47% 9%), hsl(222 47% 4%));
+    --gradient-card:    linear-gradient(145deg, hsl(222 47% 11%), hsl(222 47% 6%));
+
+    /* HUD Panel — high contrast overlays */
+    --hud-bg:     222 47% 7%;
+    --hud-text:   210 60% 96%;
+    --hud-border: 186 100% 55%;
+
+    /* Sidebar Variables */
+    --sidebar-background: 222 47% 8%;
+    --sidebar-foreground: 210 60% 98%;
+    --sidebar-primary: 186 100% 55%;
+    --sidebar-primary-foreground: 222 47% 4%;
+    --sidebar-accent: 222 47% 16%;
+    --sidebar-accent-foreground: 210 60% 98%;
+    --sidebar-border: 222 47% 22%;
+    --sidebar-ring: 186 100% 55%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-family: 'Space Grotesk', sans-serif;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    color: hsl(var(--foreground));
+  }
+
+  .font-mono {
+    font-family: 'JetBrains Mono', monospace;
+  }
+}
+
+/* --- 4. Components Layer: Custom UI Classes --- */
+@layer components {
+  /* Glass card — brighter border + higher base opacity */
+  .glass-card {
+    @apply bg-card/90 backdrop-blur-xl rounded-xl;
+    border: 1px solid hsl(var(--border));
+    background: linear-gradient(145deg, hsl(222 47% 11% / 0.88), hsl(222 47% 7% / 0.95));
+  }
+
+  /* HUD Panel — for heads-up display overlays */
+  .hud-panel {
+    background: hsl(var(--hud-bg) / 0.94);
+    border: 1px solid hsl(var(--hud-border) / 0.35);
+    backdrop-filter: blur(16px);
+    color: hsl(var(--hud-text));
+    border-radius: 0.75rem;
+    padding: 0.75rem 1rem;
+  }
+
+  .hud-label {
+    font-size: 0.625rem;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: hsl(186 100% 65%);
+  }
+
+  .hud-value {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: hsl(210 60% 98%);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* Glow utility classes */
+  .glow-primary { box-shadow: var(--glow-cyan); }
+  .glow-danger  { box-shadow: var(--glow-red); }
+  .glow-warning { box-shadow: var(--glow-orange); }
+  .glow-success { box-shadow: var(--glow-green); }
+
+  /* Text Gradient Classes */
+  .text-gradient-primary {
+    @apply bg-clip-text text-transparent;
+    background-image: var(--gradient-primary);
+  }
+  .text-gradient-danger {
+    @apply bg-clip-text text-transparent;
+    background-image: var(--gradient-danger);
+  }
+
+  /* Risk Badges — outlined style for better contrast */
+  .risk-badge-critical {
+    @apply px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider;
+    background: hsl(var(--risk-critical) / 0.2);
+    color: hsl(var(--risk-critical));
+    border: 1px solid hsl(var(--risk-critical) / 0.5);
+    box-shadow: var(--glow-red);
+  }
+  .risk-badge-high {
+    @apply px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider;
+    background: hsl(var(--risk-high) / 0.2);
+    color: hsl(var(--risk-high));
+    border: 1px solid hsl(var(--risk-high) / 0.5);
+    box-shadow: var(--glow-orange);
+  }
+  .risk-badge-moderate {
+    @apply px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider;
+    background: hsl(var(--risk-moderate) / 0.2);
+    color: hsl(var(--risk-moderate));
+    border: 1px solid hsl(var(--risk-moderate) / 0.5);
+  }
+  .risk-badge-low {
+    @apply px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider;
+    background: hsl(var(--risk-low) / 0.2);
+    color: hsl(var(--risk-low));
+    border: 1px solid hsl(var(--risk-low) / 0.5);
+  }
+
+  .stat-card {
+    @apply glass-card p-4 relative overflow-hidden;
+  }
+
+  .stat-card::before {
+    content: '';
+    @apply absolute inset-0 opacity-10;
+    background: radial-gradient(circle at top right, hsl(186 100% 55%), transparent 70%);
+  }
+
+  .pulse-dot { @apply relative; }
+  .pulse-dot::after {
+    content: '';
+    @apply absolute inset-0 rounded-full animate-ping;
+    background: inherit;
+    opacity: 0.5;
+  }
+
+  /* Scanner animation */
+  .scanner-line {
+    @apply absolute left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary to-transparent;
+    animation: scan 3s linear infinite;
+  }
+  @keyframes scan {
+    0%   { top: 0;    opacity: 0; }
+    10%  { opacity: 1; }
+    90%  { opacity: 1; }
+    100% { top: 100%; opacity: 0; }
+  }
+
+  .alert-pulse { animation: alertPulse 2s ease-in-out infinite; }
+  @keyframes alertPulse {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0.65; }
+  }
+
+  .map-container { @apply rounded-xl overflow-hidden border border-border/50; }
+
+  .data-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+  }
+
+  /* Temporal slider — custom high-contrast styling */
+  input[type='range'].temporal-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    background: hsl(222 47% 20%);
+    border-radius: 3px;
+    outline: none;
+    cursor: pointer;
+  }
+  input[type='range'].temporal-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: hsl(186 100% 55%);
+    box-shadow: 0 0 10px hsl(186 100% 55% / 0.7);
+    cursor: pointer;
+    transition: box-shadow 0.15s;
+  }
+  input[type='range'].temporal-slider::-webkit-slider-thumb:hover {
+    box-shadow: 0 0 18px hsl(186 100% 55% / 0.95);
+  }
+  input[type='range'].temporal-slider::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: hsl(186 100% 55%);
+    box-shadow: 0 0 10px hsl(186 100% 55% / 0.7);
+    cursor: pointer;
+    border: none;
+  }
+}
+
+/* --- 5. Utilities Layer: Scrollbar Customization --- */
+@layer utilities {
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--primary) / 0.4) transparent;
+  }
+  .scrollbar-thin::-webkit-scrollbar { width: 6px; }
+  .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: hsl(var(--primary) / 0.4);
+    border-radius: 3px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--primary) / 0.65);
+  }
+}
+
+/* --- LEAFLET CRITICAL RENDERING FIXES --- */
+.leaflet-container {
+  height: 600px !important;
+  width: 100% !important;
+  z-index: 1 !important;
+  background-color: #020617 !important;
+}
+
+.leaflet-pane         { z-index: 400 !important; }
+.leaflet-overlay-pane { z-index: 401 !important; }
+
+/* High-contrast popup */
+.leaflet-popup-content-wrapper {
+  background: hsl(222 47% 9%) !important;
+  color: hsl(210 60% 98%) !important;
+  border: 1px solid hsl(186 100% 55% / 0.35) !important;
+  border-radius: 12px !important;
+  font-family: 'JetBrains Mono', monospace;
+  box-shadow: 0 0 20px hsl(186 100% 55% / 0.2) !important;
+}
+
+.leaflet-popup-content {
+  color: hsl(210 60% 98%) !important;
+  margin: 0 !important;
+}
+
+.leaflet-popup-tip { background: hsl(222 47% 9%) !important; }
+
+/* Improve circle hover contrast */
+.leaflet-interactive:hover {
+  fill-opacity: 1.0 !important;
+  stroke-width: 3 !important;
+}

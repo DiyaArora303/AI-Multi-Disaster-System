@@ -1,0 +1,6 @@
+Model,Metric,Value,Extra,N_test
+Earthquake (RF),R2,0.8355,TrainR2=0.978 RMSE=0.510Mw MAE=0.370Mw N=9062,1813
+Heatwave (LinReg),RMSE,0.1229C,R2=0.9943 MAE=0.0893C HW-Det=100.0%,68
+Cyclone (BiLSTM-delta),MAE(km),14.85km,RMSE=21.4km P50=12.1km,31242
+Flood (CNN-UNet),IoU,99.99%,Dice=100.0% PixAcc=100.0% MSE=2.54e-05,324
+Landslide (XGBoost),Accuracy,57.6%,TrainAcc=69.5% MacroF1=0.307 WtdF1=0.599 N=10173,2035

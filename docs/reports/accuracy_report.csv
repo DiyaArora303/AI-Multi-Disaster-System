@@ -1,0 +1,5 @@
+Model,Metric,Paper,Actual,Train,Extra,Match
+Earthquake (RF),R²,0.835,0.869,0.976,RMSE=0.466,✅
+Landslide (XGBoost),Macro F1,0.89,0.250,77.5%,Acc=59.7%,⚠️
+Heatwave (LinReg),RMSE,0.42°C,0.123°C,0.196°C,MAE=0.089,✅
+Cyclone (LSTM),MAE(km),12.4km,557.7km,N/A,RMSE=2026.8km,⚠️
