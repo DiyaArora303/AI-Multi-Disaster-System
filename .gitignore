@@ -24,23 +24,8 @@ key.txt.pub
 *.id_ed25519
 *.pub
 
-# ML Model Weights & Raw/Processed Datasets
-*.npy
-*.pkl
-*.h5
-*.keras
-*.joblib
-*.pt
-*.csv
-!ops/deployment/real_accuracy_report.csv
-!docs/reports/accuracy_report.csv
-*.tif
-/data_pipeline/
-/ml_models/
-/backend/models/
-data_science/data_pipeline/raw/
-data_science/data_pipeline/processed/
-data_science/ml_models/
+# Raw 6.1 GB uncompressed flood array (tracked losslessly via flood.npy.gz)
+data_science/data_pipeline/processed/flood.npy
 
 # Node & Frontend Build Artifacts
 node_modules/
